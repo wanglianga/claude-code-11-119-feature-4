@@ -1,0 +1,14 @@
+services:
+  sync:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - sync-data:/data
+    environment:
+      - DATA_DIR=/data
+      - STATIC_DIR=/app/static
+    restart: unless-stopped
+
+volumes:
+  sync-data:

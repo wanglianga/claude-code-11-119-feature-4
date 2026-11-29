@@ -1,0 +1,11 @@
+.git
+data
+backend/.venv
+backend/__pycache__
+backend/**/__pycache__
+frontend/node_modules
+frontend/dist
+*.pyc
+.dockerignore
+Dockerfile
+docker-compose.yml

@@ -389,6 +389,55 @@ class DirectoryAdapter:
         rel = self.norm(rel)
         return self.mkdir(request_id or new_id("m"), rel, self.current_revision(rel))
 
+    def move(self, request_id, old_rel, new_rel, expected_revision=None):
+        """改名/移动：同一物理对象换路径，登记表上旧路径落墓碑、新路径继承修订+1。
+
+        身份不在这里决定（身份由登记处管理）；适配器只保证真实文件原子移动且可核对。
+        """
+        old_rel = self.norm(old_rel)
+        new_rel = self.norm(new_rel)
+        with self.db.lock:
+            req = self.db.one("SELECT * FROM requests WHERE request_id=?", (request_id,))
+            if req:
+                if req["status"] == "committed":
+                    return req
+                raise AdapterError(f"请求号已使用: {request_id}")
+            row = self._entry(old_rel)
+            current = row["revision"] if row else 0
+            if expected_revision is not None and current != expected_revision:
+                raise RevisionMismatch(old_rel, expected_revision, current)
+            if not row or row["deleted"]:
+                raise NotFound(f"源路径不存在: {old_rel}")
+            src = self.abs_path(old_rel)
+            if not os.path.exists(src):
+                raise NotFound(f"源路径真实文件缺失: {old_rel}")
+            dst = self.abs_path(new_rel)
+            if os.path.exists(dst):
+                raise AdapterError(f"目标路径已被占用: {new_rel}")
+            if row["type"] == "file":
+                self._ensure_parents(new_rel)
+            else:
+                self._ensure_parents(new_rel)
+            os.replace(src, dst)
+            new_rev = current + 1
+            self._upsert(old_rel, row["type"], None, new_rev, 0, 1)
+            if row["type"] == "file":
+                with open(dst, "rb") as fh:
+                    data = fh.read()
+                digest = sha256_bytes(data)
+                self._upsert(new_rel, "file", digest, new_rev + 1, len(data), 0)
+                result_rev = new_rev + 1
+            else:
+                self._upsert(new_rel, "dir", None, new_rev + 1, 0, 0)
+                digest = None
+                result_rev = new_rev + 1
+            ts = now_iso()
+            self.db.execute(
+                "INSERT INTO requests(request_id,root,op,rel,status,expected_revision,result_revision,digest,created_at,updated_at)"
+                " VALUES(?,?,?,?,'committed',?,?,?,?,?)",
+                (request_id, self.root_id, "rename", new_rel, current, result_rev, digest, ts, ts))
+            return self.db.one("SELECT * FROM requests WHERE request_id=?", (request_id,))
+
     # ---------------- 请求号查询 / 隔离区 / 保留区 ----------------
     def get_request(self, request_id):
         return self.db.one("SELECT * FROM requests WHERE request_id=? AND root=?",

@@ -144,3 +144,108 @@ export interface RequestRow {
   created_at: string
   updated_at: string
 }
+
+// ---------------- 三副本身份登记 / 离线重接 ----------------
+export interface RegReplica {
+  id: string
+  label: string
+  root_path: string
+  status: string // online | offline | retired
+  epoch: number
+  last_seen: string | null
+  baseline_missing: number
+  note: string
+  updated_at: string
+  baseline_count: number
+  pending_count: number
+}
+
+export interface RegIdentity {
+  file_id: string
+  origin_replica: string
+  current_path: string
+  type: string
+  live: number
+  created_at: string
+  updated_at: string
+  digest: string | null
+}
+
+export interface RegTombstone {
+  file_id: string
+  path: string
+  digest: string | null
+  deleted_seq: number
+  deleted_by: string
+  confirmed_by: string
+  checkpoint_seq: number | null
+  created_at: string
+}
+
+export interface RegCheckpoint {
+  seq: number
+  status: string
+  live_json: string
+  cover_seq: number
+  building_since: string | null
+  published_at: string | null
+  note: string
+}
+
+export interface RegSessionItem {
+  id: string
+  session_id: string
+  file_id: string | null
+  path: string
+  verdict: string
+  status: string
+  digest: string | null
+  baseline_digest: string | null
+  detail: string
+  dedup_key: string | null
+  updated_at: string
+}
+
+export interface RegConflict {
+  id: string
+  session_id: string | null
+  file_id: string | null
+  path: string
+  ctype: string
+  status: string
+  replica: string
+  replica_digest: string | null
+  registry_state: string
+  occupant_id: string | null
+  detail: string
+  created_at: string
+  resolved_at: string | null
+}
+
+export interface RegSession {
+  id: string
+  replica: string
+  replica_epoch: number
+  mode: string
+  status: string
+  manifest_range: string
+  compared_json: string
+  wait_reason: string
+  created_at: string
+  updated_at: string
+  items: RegSessionItem[]
+  conflicts: RegConflict[]
+  compared: unknown[]
+}
+
+export interface RegOverview {
+  replicas: RegReplica[]
+  identities: RegIdentity[]
+  live_count: number
+  tombstones: RegTombstone[]
+  checkpoints: RegCheckpoint[]
+  sessions: RegSession[]
+  open_conflicts: RegConflict[]
+  max_seq: number
+  scenarios: Record<string, string>
+}

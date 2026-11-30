@@ -89,3 +89,6 @@ temp/
 *recording*.webm
 *recording*.mp4
 *trace*.jsonl
+
+# 本地运行时数据目录（演示根目录、SQLite、blob）
+/data/

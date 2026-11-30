@@ -6,9 +6,11 @@ import { DiffPanel } from './components/DiffPanel'
 import { ConflictsPanel } from './components/ConflictsPanel'
 import { OperationsPanel } from './components/OperationsPanel'
 import { EditConsole } from './components/EditConsole'
+import { RegistryPanel } from './components/RegistryPanel'
 
 const TABS = [
   { key: 'overview', label: '总览' },
+  { key: 'registry', label: '副本与重接' },
   { key: 'diff', label: '差异预览' },
   { key: 'conflicts', label: '冲突处理' },
   { key: 'ops', label: '操作记录' },
@@ -72,6 +74,7 @@ export default function App() {
         ) : (
           <>
             {tab === 'overview' && <Overview state={state} refresh={refresh} notify={notify} />}
+            {tab === 'registry' && <RegistryPanel notify={notify} />}
             {tab === 'diff' && (
               <DiffPanel
                 notify={notify}

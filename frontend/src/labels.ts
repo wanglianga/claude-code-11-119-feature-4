@@ -60,3 +60,43 @@ export function badgeClass(s: string): string {
 export function shortDigest(d: string | null | undefined): string {
   return d ? d.slice(0, 10) : '—'
 }
+
+// ---------------- 三副本登记 / 重接 ----------------
+export const REG_REPLICA_STATUS: Record<string, string> = {
+  online: '在线',
+  offline: '离线',
+  retired: '已退出登记',
+}
+
+export const REG_VERDICT: Record<string, string> = {
+  unchanged_old: '未改旧件·保留删除',
+  concurrent_modify: '并发修改·冲突',
+  genuine_new: '真正新建',
+  path_occupied: '路径占用',
+  manual_recovery: '待人工恢复',
+  already_applied: '已收敛/无需动作',
+  accept_modify: '接收副本修改',
+  accept_delete: '应用副本删除',
+  accept_rename: '改名不换身份',
+  ensure_dir: '补登目录',
+}
+
+export const REG_SESSION_STATUS: Record<string, string> = {
+  reading: '读取清单中',
+  comparing: '比对中',
+  waiting: '重接等待',
+  resolving: '可执行',
+  done: '已完成',
+  aborted: '已中止',
+}
+
+export const REG_CONFLICT_TYPE: Record<string, string> = {
+  edit_delete: '改删冲突',
+  edit_edit: '双改冲突',
+  path_occupied: '路径占用',
+  recreated: '删后重建',
+}
+
+export function regVerdict(v: string): string {
+  return REG_VERDICT[v] ?? v
+}

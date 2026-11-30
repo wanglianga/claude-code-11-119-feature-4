@@ -27,6 +27,8 @@ import type {
   OpDetail,
   OpSummary,
   QuarantineRow,
+  RegOverview,
+  RegSession,
   RequestRow,
   StateResp,
   TreeEntry,
@@ -67,4 +69,37 @@ export const api = {
   purge: (qid: string) => post(`/api/quarantine/${qid}/purge`),
   scenario: (name: string) => post<{ message: string; operation_id?: string }>(`/api/demo/scenario/${name}`),
   reset: () => post('/api/demo/reset'),
+}
+
+// ---------------- 三副本身份登记 / 离线重接 ----------------
+export const regApi = {
+  overview: () => req<RegOverview>('/api/registry/overview'),
+  offline: (rid: string) => post(`/api/registry/replicas/${rid}/offline`),
+  online: (rid: string) => post(`/api/registry/replicas/${rid}/online`),
+  retire: (rid: string) => post(`/api/registry/replicas/${rid}/retire`),
+  reregister: (rid: string) => post(`/api/registry/replicas/${rid}/reregister`),
+  baselineMissing: (rid: string) => post(`/api/registry/replicas/${rid}/baseline-missing`),
+  manualRecovery: (rid: string) => post(`/api/registry/replicas/${rid}/manual-recovery`),
+  tree: (rid: string) => req<Record<string, unknown>>(`/api/registry/replicas/${rid}/tree`),
+  localCreate: (rid: string, path: string, content: string, dedup_key: string) =>
+    post(`/api/registry/replicas/${rid}/local-create`, { path, content, dedup_key }),
+  localModify: (rid: string, path: string, content: string, dedup_key: string) =>
+    post(`/api/registry/replicas/${rid}/local-modify`, { path, content, dedup_key }),
+  localRename: (rid: string, path: string, new_path: string, dedup_key: string) =>
+    post(`/api/registry/replicas/${rid}/local-rename`, { path, new_path, dedup_key }),
+  localDelete: (rid: string, path: string, dedup_key: string) =>
+    post(`/api/registry/replicas/${rid}/local-delete`, { path, dedup_key }),
+  confirmDelete: (rid: string, file_id: string) =>
+    post(`/api/registry/replicas/${rid}/confirm-delete/${file_id}`),
+  pending: (rid: string) => req<unknown[]>(`/api/registry/replicas/${rid}/pending`),
+  beginCheckpoint: () => post('/api/registry/checkpoints/begin'),
+  publishCheckpoint: () => post('/api/registry/checkpoints/publish'),
+  compact: () => post<{ compacted: number }>('/api/registry/checkpoints/compact'),
+  reconnect: (rid: string, mode: string) =>
+    post<RegSession>(`/api/registry/replicas/${rid}/reconnect`, { mode }),
+  apply: (sid: string) => post<RegSession>(`/api/registry/sessions/${sid}/apply`),
+  session: (sid: string) => req<RegSession>(`/api/registry/sessions/${sid}`),
+  resolveConflict: (cid: string, body: { strategy: string; content?: string; new_path?: string }) =>
+    post(`/api/registry/conflicts/${cid}/resolve`, body),
+  demo: (name: string) => post<Record<string, unknown>>(`/api/registry/demo/${name}`),
 }
